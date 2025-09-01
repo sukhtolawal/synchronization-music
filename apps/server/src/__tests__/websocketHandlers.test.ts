@@ -6,7 +6,14 @@ import { Server } from "bun";
 // Mock the sendBroadcast and sendUnicast functions
 mock.module("../utils/responses", () => ({
   sendBroadcast: mock(() => {}),
-  sendUnicast: mock(() => {}),
+  // Forward unicast messages to the mocked ws.send so tests can observe them
+  sendUnicast: mock(({ ws, message }: any) => {
+    try {
+      ws.send(JSON.stringify(message));
+    } catch {
+      // ignore
+    }
+  }),
   corsHeaders: {},
   jsonResponse: mock(() => new Response()),
   errorResponse: mock(() => new Response()),

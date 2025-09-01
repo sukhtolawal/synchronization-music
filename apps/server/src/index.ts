@@ -3,6 +3,7 @@ import { handleStats } from "./routes/stats";
 import { handleGetPresignedURL, handleUploadComplete } from "./routes/upload";
 import { handleWebSocketUpgrade } from "./routes/websocket";
 import { handleGetDefaultAudio } from "./routes/default";
+import { handleProxyAudio } from "./routes/proxy";
 import {
   handleClose,
   handleMessage,
@@ -12,6 +13,10 @@ import { corsHeaders, errorResponse } from "./utils/responses";
 import { WSData } from "./utils/websocket";
 import { BackupManager } from "./managers/BackupManager";
 import { getActiveRooms } from "./routes/active";
+
+// Load environment variables
+import { config } from "dotenv";
+config();
 
 // Bun.serve with WebSocket support
 const server = Bun.serve<WSData, undefined>({
@@ -33,11 +38,7 @@ const server = Bun.serve<WSData, undefined>({
         case "/ws":
           return handleWebSocketUpgrade(req, server);
 
-        case "/upload/get-presigned-url":
-          return handleGetPresignedURL(req);
-
-        case "/upload/complete":
-          return handleUploadComplete(req, server);
+        // Upload endpoints are deprecated in this setup
 
         case "/stats":
           return handleStats();
@@ -45,8 +46,13 @@ const server = Bun.serve<WSData, undefined>({
         case "/default":
           return handleGetDefaultAudio(req);
 
+        // Local file listing/serving removed
+
         case "/active-rooms":
           return getActiveRooms(req);
+
+        case "/proxy-audio":
+          return handleProxyAudio(req);
 
         default:
           return errorResponse("Not found", 404);

@@ -1,0 +1,40 @@
+version: "3.9"
+
+services:
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      - NODE_ENV=production
+      - PUBLIC_API_URL=http://100.66.232.76:8080
+      # Optional local songs directory inside container
+      - LOCAL_SONGS_DIR=/data/songs
+      # Optional S3/R2 envs (uncomment and set if you use object storage)
+      # - S3_ACCESS_KEY_ID=${S3_ACCESS_KEY_ID}
+      # - S3_SECRET_ACCESS_KEY=${S3_SECRET_ACCESS_KEY}
+      # - S3_REGION=${S3_REGION}
+      # - S3_BUCKET=${S3_BUCKET}
+      # - S3_ENDPOINT=${S3_ENDPOINT}
+    volumes:
+      - ./data/songs:/data/songs
+    ports:
+      - "8080:8080"
+
+  client:
+    build:
+      context: .
+      dockerfile: apps/client/Dockerfile
+      args:
+        # These get baked into the Next.js build (public envs)
+        # Use Tailscale IP so other devices on your tailnet can reach the server
+        NEXT_PUBLIC_API_URL: http://100.66.232.76:8080
+        NEXT_PUBLIC_WS_URL: ws://100.66.232.76:8080/ws
+    environment:
+      - NODE_ENV=production
+    depends_on:
+      - server
+    ports:
+      - "3000:3000"
+
+volumes: {}

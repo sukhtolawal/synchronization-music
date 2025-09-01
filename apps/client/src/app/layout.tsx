@@ -2,7 +2,6 @@ import { PostHogProvider } from "@/components/PostHogProvider";
 import TQProvider from "@/components/TQProvider";
 import { Toaster } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
-import { Analytics } from "@vercel/analytics/react";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
@@ -23,11 +22,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Beatsync",
-  description:
-    "Beatsync is an open-source, web audio player built for multi-device playback.",
+  title: "sukh ❤️ simer",
+  description: "sukh ❤️ simer • synchronized listening across devices.",
   keywords: ["music", "sync", "audio", "collaboration", "real-time"],
-  authors: [{ name: "Freeman Jiang" }],
 };
 
 export default function RootLayout({
@@ -35,6 +32,10 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
+      <head>
+        <meta name="next-size-adjust" content="" />
+        <link rel="icon" href="/icon.svg" />
+      </head>
       <body
         className={cn(
           geistSans.variable,
@@ -45,9 +46,12 @@ export default function RootLayout({
       >
         <PostHogProvider>
           <TQProvider>
+            {/* Global animated gradient background */}
+            <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden">
+              <div className="aurora" />
+            </div>
             {children}
             <Toaster />
-            <Analytics />
           </TQProvider>
         </PostHogProvider>
       </body>

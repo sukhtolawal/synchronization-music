@@ -1,4 +1,4 @@
-import { PositionType } from "@beatsync/shared/types/basic";
+import { PositionType } from "@beatsync/shared";
 
 function calculateEuclideanDistance(
   p1: PositionType,

@@ -8,5 +8,6 @@ export const handleSetListeningSource: HandlerFunction<
   // Handle listening source update
   const { room } = requireCanMutate(ws);
 
-  room.updateListeningSource(message, server);
+  const { x, y } = message;
+  room.updateListeningSource({ x, y }, server);
 };

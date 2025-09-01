@@ -119,6 +119,7 @@ export const handleUploadComplete = async (req: Request, server: Server) => {
         event: {
           type: "SET_AUDIO_SOURCES",
           sources,
+          currentAudioSource: room.getPlaybackState().audioSource || undefined,
         },
       },
     });

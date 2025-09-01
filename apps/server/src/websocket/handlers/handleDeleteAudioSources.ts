@@ -71,7 +71,11 @@ export const handleDeleteAudioSources: HandlerFunction<
     roomId: ws.data.roomId,
     message: {
       type: "ROOM_EVENT",
-      event: { type: "SET_AUDIO_SOURCES", sources: updated },
+      event: {
+        type: "SET_AUDIO_SOURCES",
+        sources: updated,
+        currentAudioSource: room.getPlaybackState().audioSource || undefined,
+      },
     },
   });
 };

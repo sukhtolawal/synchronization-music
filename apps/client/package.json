@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -H 0.0.0.0",
     "build": "next build",
     "start": "next start",
     "lint": "next lint"
@@ -34,6 +34,7 @@
     "lucide-react": "^0.477.0",
     "motion": "^12.9.2",
     "nanoid": "^5.1.5",
+    "@beatsync/shared": "workspace:*",
     "next": "15.2.1",
     "next-themes": "^0.4.6",
     "posthog-js": "^1.236.7",

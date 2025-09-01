@@ -15,11 +15,8 @@ export const ClientActionEnum = z.enum([
   "PLAY",
   "PAUSE",
   "NTP_REQUEST",
-  "START_SPATIAL_AUDIO",
-  "STOP_SPATIAL_AUDIO",
+  // Spatial controls
   "REORDER_CLIENT",
-  "SET_LISTENING_SOURCE",
-  "MOVE_CLIENT",
   "SYNC", // Client joins late, requests sync
   "SET_ADMIN", // Set admin status
   "SET_PLAYBACK_CONTROLS", // Set playback controls
@@ -29,6 +26,11 @@ export const ClientActionEnum = z.enum([
   "SEARCH_MUSIC", // Search for music
   "STREAM_MUSIC", // Stream music
   "SET_GLOBAL_VOLUME", // Set global volume for all clients
+  "CHAT_MESSAGE", // Send a chat message to the room
+  // Re-introduced spatial actions to align with server/client usage
+  "SET_LISTENING_SOURCE",
+  "START_SPATIAL_AUDIO",
+  "STOP_SPATIAL_AUDIO",
 ]);
 
 export const NTPRequestPacketSchema = z.object({
@@ -50,6 +52,18 @@ export const PauseActionSchema = z.object({
   trackTimeSeconds: z.number(),
 });
 
+const ReorderClientSchema = z.object({
+  type: z.literal(ClientActionEnum.enum.REORDER_CLIENT),
+  clientId: z.string(),
+});
+
+// Spatial move/listen schemas
+const SetListeningSourceSchema = z.object({
+  type: z.literal(ClientActionEnum.enum.SET_LISTENING_SOURCE),
+  x: z.number(),
+  y: z.number(),
+});
+
 const StartSpatialAudioSchema = z.object({
   type: z.literal(ClientActionEnum.enum.START_SPATIAL_AUDIO),
 });
@@ -57,24 +71,6 @@ const StartSpatialAudioSchema = z.object({
 const StopSpatialAudioSchema = z.object({
   type: z.literal(ClientActionEnum.enum.STOP_SPATIAL_AUDIO),
 });
-
-const ReorderClientSchema = z.object({
-  type: z.literal(ClientActionEnum.enum.REORDER_CLIENT),
-  clientId: z.string(),
-});
-
-const SetListeningSourceSchema = z.object({
-  type: z.literal(ClientActionEnum.enum.SET_LISTENING_SOURCE),
-  x: z.number(),
-  y: z.number(),
-});
-
-const MoveClientSchema = z.object({
-  type: z.literal(ClientActionEnum.enum.MOVE_CLIENT),
-  clientId: z.string(),
-  position: PositionSchema,
-});
-export type MoveClientType = z.infer<typeof MoveClientSchema>;
 
 const ClientRequestSyncSchema = z.object({
   type: z.literal(ClientActionEnum.enum.SYNC),
@@ -89,6 +85,7 @@ const DeleteAudioSourcesSchema = z.object({
   type: z.literal(ClientActionEnum.enum.DELETE_AUDIO_SOURCES),
   urls: z.array(z.string()).min(1),
 });
+
 
 const SetAdminSchema = z.object({
   type: z.literal(ClientActionEnum.enum.SET_ADMIN),
@@ -120,11 +117,14 @@ export const SearchMusicSchema = z.object({
   offset: z.number().min(0).default(0).optional(),
 });
 
-export const StreamMusicSchema = z.object({
-  type: z.literal(ClientActionEnum.enum.STREAM_MUSIC),
-  trackId: z.number(),
-  trackName: z.string().optional(),
-});
+// Allow streaming either by provider trackId (number) or by direct URL
+export const StreamMusicSchema = z
+  .object({
+    type: z.literal(ClientActionEnum.enum.STREAM_MUSIC),
+    trackId: z.number().optional(),
+    url: z.string().url().optional(),
+    trackName: z.string().optional(),
+  });
 
 export const SetGlobalVolumeSchema = z.object({
   type: z.literal(ClientActionEnum.enum.SET_GLOBAL_VOLUME),
@@ -135,11 +135,7 @@ export const WSRequestSchema = z.discriminatedUnion("type", [
   PlayActionSchema,
   PauseActionSchema,
   NTPRequestPacketSchema,
-  StartSpatialAudioSchema,
-  StopSpatialAudioSchema,
   ReorderClientSchema,
-  SetListeningSourceSchema,
-  MoveClientSchema,
   ClientRequestSyncSchema,
   SetAdminSchema,
   SetPlaybackControlsSchema,
@@ -149,12 +145,21 @@ export const WSRequestSchema = z.discriminatedUnion("type", [
   SearchMusicSchema,
   StreamMusicSchema,
   SetGlobalVolumeSchema,
+  SetListeningSourceSchema,
+  StartSpatialAudioSchema,
+  StopSpatialAudioSchema,
+  z.object({
+    type: z.literal(ClientActionEnum.enum.CHAT_MESSAGE),
+    text: z.string().min(1).max(2000),
+  }),
 ]);
 export type WSRequestType = z.infer<typeof WSRequestSchema>;
 export type PlayActionType = z.infer<typeof PlayActionSchema>;
 export type PauseActionType = z.infer<typeof PauseActionSchema>;
 export type ReorderClientType = z.infer<typeof ReorderClientSchema>;
 export type SetListeningSourceType = z.infer<typeof SetListeningSourceSchema>;
+export type StartSpatialAudioRequestType = z.infer<typeof StartSpatialAudioSchema>;
+export type StopSpatialAudioRequestType = z.infer<typeof StopSpatialAudioSchema>;
 
 // Mapped type to access request types by their type field
 export type ExtractWSRequestFrom = {

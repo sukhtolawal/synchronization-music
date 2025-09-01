@@ -41,13 +41,9 @@ export const handleOpen = (ws: ServerWebSocket<WSData>, server: Server) => {
       `Sending ${audioSources.length} audio source(s) to newly joined client ${ws.data.username}`
     );
 
-    // TODO: this is not ideal:
-    // - we need to send one message per event, what we are really trying to do is sync this client
-    // We should actually just create a single unicast message catching the client up with all of this bundled into one message (even broadcast is fine but it should be one message)
-    // just the issue is that we do diff instead of full state sync
-    sendBroadcast({
-      server,
-      roomId,
+    // Send audio sources only to the newly joined client, not broadcast to all
+    sendUnicast({
+      ws,
       message: {
         type: "ROOM_EVENT",
         event: {
@@ -56,8 +52,6 @@ export const handleOpen = (ws: ServerWebSocket<WSData>, server: Server) => {
           currentAudioSource: room.getPlaybackState().audioSource || undefined,
         },
       },
-      // Optionally, you could add a filter to only send to this ws if needed,
-      // but by default this will broadcast to all in the room.
     });
   }
 
@@ -87,6 +81,13 @@ export const handleOpen = (ws: ServerWebSocket<WSData>, server: Server) => {
       },
     },
   });
+
+  // If room is already playing, sync this (re)joining client
+  try {
+    room.syncClient(ws);
+  } catch (e) {
+    console.error("Error syncing client on open:", e);
+  }
 
   const message = createClientUpdate(roomId);
   sendBroadcast({ server, roomId, message });
@@ -140,18 +141,13 @@ export const handleClose = async (
     const room = globalManager.getRoom(roomId);
 
     if (room) {
-      room.removeClient(clientId);
-
-      // Schedule cleanup for rooms with no active connections
-      if (!room.hasActiveConnections()) {
-        room.stopSpatialAudio();
-        globalManager.scheduleRoomCleanup(roomId);
-      }
+      // Do not remove immediately; schedule after grace period.
+      room.scheduleClientRemoval(clientId, server);
     }
 
-    const message = createClientUpdate(roomId);
+    // Unsubscribe this socket from the room channel
     ws.unsubscribe(roomId);
-    server.publish(roomId, JSON.stringify(message));
+    // Do NOT broadcast client list change now; that will happen if the grace period expires.
   } catch (error) {
     console.error(
       `Error handling WebSocket close for ${ws.data?.username}:`,

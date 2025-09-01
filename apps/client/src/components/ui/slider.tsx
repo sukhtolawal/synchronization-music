@@ -39,14 +39,18 @@ function Slider({
       <SliderPrimitive.Track
         data-slot="slider-track"
         className={cn(
-          "bg-neutral-500 relative grow rounded-full data-[orientation=horizontal]:h-1 data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1.5",
+          // Spotify-like track
+          "relative grow rounded-full data-[orientation=horizontal]:h-1 data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1.5",
+          "bg-[#535353]",
           "before:absolute before:content-[''] before:inset-y-[-8px] before:left-0 before:right-0 cursor-pointer"
         )}
       >
         <SliderPrimitive.Range
           data-slot="slider-range"
           className={cn(
-            "bg-white absolute rounded-full data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full group-hover:bg-primary-500"
+            // Spotify green range
+            "absolute rounded-full data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full",
+            "bg-[#1DB954]"
           )}
         />
       </SliderPrimitive.Track>
@@ -54,7 +58,11 @@ function Slider({
         <SliderPrimitive.Thumb
           data-slot="slider-thumb"
           key={index}
-          className="cursor-pointer border-white bg-white block size-3 shrink-0 rounded-full border shadow-sm transition-colors opacity-0 group-hover:opacity-100 focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0"
+          className={cn(
+            "cursor-pointer block size-3 shrink-0 rounded-full border shadow-sm focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0",
+            // Spotify-style thumb (white, always visible with subtle hover)
+            "border-[#FFFFFF] bg-[#FFFFFF] opacity-100 hover:scale-110 transition-transform"
+          )}
         />
       ))}
     </SliderPrimitive.Root>

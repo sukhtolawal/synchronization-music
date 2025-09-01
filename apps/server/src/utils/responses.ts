@@ -1,4 +1,4 @@
-import { WSBroadcastType, WSUnicastType } from "@beatsync/shared";
+import { WSBroadcastType, WSResponseType } from "@beatsync/shared";
 import { Server, ServerWebSocket } from "bun";
 import { WSData } from "./websocket";
 
@@ -39,7 +39,7 @@ export const sendUnicast = ({
   message,
 }: {
   ws: ServerWebSocket<WSData>;
-  message: WSUnicastType;
+  message: WSResponseType;
 }) => {
   ws.send(JSON.stringify(message));
 };

@@ -3,22 +3,18 @@ import {
   SearchParamsSchema,
   StreamResponseSchema,
   TrackParamsSchema,
-} from "@beatsync/shared/";
+} from "@beatsync/shared";
+import { config } from "dotenv";
+config();
 import { z } from "zod";
 
 export class MusicProviderManager {
-  private providerUrl: string | undefined;
-
-  constructor() {
-    // Lazy initialization - don't throw in constructor for test compatibility
-    this.providerUrl = process.env.PROVIDER_URL;
-  }
-
   private getProviderUrl(): string {
-    if (!this.providerUrl) {
+    const url = process.env.PROVIDER_URL;
+    if (!url) {
       throw new Error("PROVIDER_URL environment variable is required");
     }
-    return this.providerUrl;
+    return url;
   }
 
   async search(

@@ -1,6 +1,11 @@
 {
   "name": "@beatsync/shared",
   "type": "module",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "types": "./index.ts",
+  "sideEffects": false,
   "devDependencies": {
     "@types/bun": "latest"
   },

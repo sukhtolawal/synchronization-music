@@ -45,7 +45,7 @@ export const PlaybackPermissions = () => {
   return (
     <div className="">
       <div className="flex items-center justify-between px-4 pt-3">
-        <h2 className="text-xs font-medium uppercase tracking-wider text-neutral-500 flex items-center gap-2">
+        <h2 className="text-xs font-medium uppercase tracking-wider text-foreground/60 flex items-center gap-2">
           <Play className="h-3.5 w-3.5" />
           <span>Playback Permissions</span>
         </h2>
@@ -57,7 +57,7 @@ export const PlaybackPermissions = () => {
           onClick={isAdmin ? handleToggle : undefined}
           disabled={!isAdmin}
           className={cn(
-            "relative flex w-full h-8 bg-neutral-800 rounded-lg p-0.5 mt-2.5 focus:outline-none",
+            "relative flex w-full h-8 bg-white/10 border border-white/10 rounded-lg p-0.5 mt-2.5 focus:outline-none backdrop-blur-xl",
             isAdmin ? "cursor-pointer" : "opacity-75"
           )}
         >
@@ -65,7 +65,7 @@ export const PlaybackPermissions = () => {
           <motion.div
             className={cn(
               "absolute inset-y-0.5 w-1/2 transition-colors duration-300 rounded-lg",
-              isAdminOnly ? "bg-yellow-600" : "bg-green-600"
+              isAdminOnly ? "bg-primary/50" : "bg-accent/50"
             )}
             initial={false}
             animate={{
@@ -82,7 +82,7 @@ export const PlaybackPermissions = () => {
           <div
             className={cn(
               "relative z-10 flex-1 flex items-center justify-center gap-1.5 text-xs font-medium transition-colors duration-200 h-full",
-              !isAdminOnly ? "text-white" : "text-neutral-400"
+              !isAdminOnly ? "text-foreground" : "text-foreground/60"
             )}
           >
             <Users className="h-3 w-3" />
@@ -93,7 +93,7 @@ export const PlaybackPermissions = () => {
           <div
             className={cn(
               "relative z-10 flex-1 flex items-center justify-center gap-1.5 text-xs font-medium transition-colors duration-200 h-full",
-              isAdminOnly ? "text-white" : "text-neutral-400"
+              isAdminOnly ? "text-foreground" : "text-foreground/60"
             )}
           >
             <Crown className="h-3 w-3" />

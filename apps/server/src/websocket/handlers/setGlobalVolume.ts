@@ -1,4 +1,4 @@
-import { ExtractWSRequestFrom } from "@beatsync/shared/types/WSRequest";
+import { ExtractWSRequestFrom } from "@beatsync/shared";
 import { requireCanMutate } from "../middlewares";
 import { HandlerFunction } from "../types";
 

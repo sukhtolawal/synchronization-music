@@ -1,11 +1,11 @@
 import { ExtractWSRequestFrom } from "@beatsync/shared";
-import { requireRoom } from "../middlewares";
+import { requireCanMutate } from "../middlewares";
 import { HandlerFunction } from "../types";
 
 export const handleMoveClient: HandlerFunction<
-  ExtractWSRequestFrom["MOVE_CLIENT"]
+  ExtractWSRequestFrom["REORDER_CLIENT"]
 > = async ({ ws, message, server }) => {
-  // Handle client move
-  const { room } = requireRoom(ws);
-  room.moveClient(message.clientId, message.position, server);
+  // Legacy alias: treat MOVE_CLIENT as reordering for spatial layout
+  const { room } = requireCanMutate(ws);
+  room.reorderClients(message.clientId, server);
 };

@@ -25,6 +25,7 @@ import {
 import { Mutex } from "async-mutex";
 import { toast } from "sonner";
 import { create } from "zustand";
+import { useRoomStore } from "@/store/room";
 
 export const MAX_NTP_MEASUREMENTS = NTP_CONSTANTS.MAX_MEASUREMENTS;
 
@@ -109,6 +110,14 @@ interface GlobalStateValues {
 
   // Stream job tracking
   activeStreamJobs: number;
+
+  // Chat
+  chatMessages: Array<{
+    clientId: string;
+    username: string;
+    text: string;
+    timestamp: number;
+  }>;
 }
 
 interface GlobalState extends GlobalStateValues {
@@ -185,6 +194,11 @@ interface GlobalState extends GlobalStateValues {
 
   // Stream job methods
   setActiveStreamJobs: (count: number) => void;
+
+  // Chat methods
+  setChatMessages: (msgs: Array<{ clientId: string; username: string; text: string; timestamp: number }>) => void;
+  addChatMessage: (msg: { clientId: string; username: string; text: string; timestamp: number }) => void;
+  sendChatMessage: (text: string) => void;
 }
 
 // Define initial state values
@@ -246,6 +260,9 @@ const initialState: GlobalStateValues = {
 
   // Stream job tracking
   activeStreamJobs: 0,
+
+  // Chat
+  chatMessages: [],
 };
 
 const getAudioPlayer = (state: GlobalState) => {
@@ -317,7 +334,16 @@ export const useGlobalStore = create<GlobalState>((set, get) => {
     try {
       const state = get();
       const { audioContext } = getAudioPlayer(state);
-      const { audioBuffer } = await loadAudioSourceUrl({ url, audioContext });
+      
+      // Handle relative URLs by constructing full URL for fetch
+      const fetchUrl = (() => {
+        if (!url.startsWith('/')) return url;
+        // Prefer NEXT_PUBLIC_API_URL if provided, otherwise fall back to window.location.origin
+        const base = process.env.NEXT_PUBLIC_API_URL || (typeof window !== 'undefined' ? window.location.origin : '');
+        return `${base}${url}`;
+      })();
+      
+      const { audioBuffer } = await loadAudioSourceUrl({ url: fetchUrl, audioContext });
 
       // Update the source with loaded buffer
       set((currentState) => ({
@@ -537,11 +563,44 @@ export const useGlobalStore = create<GlobalState>((set, get) => {
 
     findAudioIndexByUrl: (url: string) => {
       const state = get();
-      // Look through the audioSources for a matching URL
-      const index = state.audioSources.findIndex(
+      
+      // First try exact match
+      let index = state.audioSources.findIndex(
         (sourceState) => sourceState.source.url === url
       );
-      return index >= 0 ? index : null; // Return null if not found
+      
+      if (index >= 0) return index;
+      
+      // If no exact match, try to match relative URLs with full URLs
+      // This handles cases where the server sends back relative URLs in scheduled actions
+      if (url.startsWith('/')) {
+        // URL is relative, try to match against full URLs in audioSources
+        const fullUrl = `${process.env.NEXT_PUBLIC_API_URL}${url}`;
+        index = state.audioSources.findIndex(
+          (sourceState) => sourceState.source.url === fullUrl
+        );
+        
+        if (index >= 0) return index;
+      }
+      
+      // If still no match, try to match full URLs against relative URLs
+      if (url.startsWith('http')) {
+        // URL is full, try to extract relative part and match
+        try {
+          const urlObj = new URL(url);
+          const relativePath = urlObj.pathname + urlObj.search;
+          
+          index = state.audioSources.findIndex(
+            (sourceState) => sourceState.source.url === relativePath
+          );
+          
+          if (index >= 0) return index;
+        } catch (e) {
+          // Invalid URL, continue to return null
+        }
+      }
+      
+      return null; // No match found
     },
 
     schedulePlay: async (data) => {
@@ -605,7 +664,19 @@ export const useGlobalStore = create<GlobalState>((set, get) => {
           `Cannot play audio: Track not found in audioSources: ${data.audioSource}`
         );
 
-        // NO retry, NO toast - track is gone permanently
+        // Request a sync to get the latest audio sources from the server
+        const { socket } = getSocket(state);
+        sendWSRequest({
+          ws: socket,
+          request: { type: ClientActionEnum.enum.SYNC },
+        });
+
+        // Show user feedback
+        toast.info("Syncing with room to get latest tracks...", {
+          id: "syncRequested",
+          duration: 2000,
+        });
+
         return;
       }
 
@@ -1176,6 +1247,13 @@ export const useGlobalStore = create<GlobalState>((set, get) => {
     },
 
     async handleSetAudioSources({ sources, currentAudioSource }) {
+      try {
+        console.log("handleSetAudioSources: incoming", {
+          count: sources?.length,
+          currentAudioSource,
+          sample: sources?.slice(0, 3).map((s) => s.url),
+        });
+      } catch {}
       // Wait for audio initialization to complete if it's in progress
       if (initializationMutex.isLocked()) {
         await initializationMutex.waitForUnlock();
@@ -1203,18 +1281,23 @@ export const useGlobalStore = create<GlobalState>((set, get) => {
 
       // Update state immediately to show all sources (with loading states)
       set({ audioSources: newAudioSources });
+      try {
+        console.log("handleSetAudioSources: state updated", {
+          audioSourcesCount: newAudioSources.length,
+        });
+      } catch {}
 
-      // If currentAudioSource is provided from server, update selectedAudioUrl
-      if (currentAudioSource) {
-        set({ selectedAudioUrl: currentAudioSource });
-      }
+      // Determine the effective selected URL for this update
+      // Do NOT override user's current selection when new sources arrive.
+      // Keep the currently selected/playing track unless it was removed.
+      const effectiveSelectedUrl = state.selectedAudioUrl;
 
-      // Check if the currently selected/playing track was removed
-      const currentStillExists = newAudioSources.some(
-        (as) => as.source.url === state.selectedAudioUrl
-      );
+      // Check if the selected/playing track still exists
+      const selectedStillExists = effectiveSelectedUrl
+        ? newAudioSources.some((as) => as.source.url === effectiveSelectedUrl)
+        : true; // if nothing selected, nothing to clear
 
-      if (!currentStillExists && state.selectedAudioUrl) {
+      if (!selectedStillExists && effectiveSelectedUrl) {
         // Stop playback if current track was removed
         if (state.isPlaying) {
           state.pauseAudio({ when: 0 });
@@ -1387,5 +1470,36 @@ export const useGlobalStore = create<GlobalState>((set, get) => {
 
     // Stream job methods
     setActiveStreamJobs: (count) => set({ activeStreamJobs: count }),
+
+    // Chat methods
+    setChatMessages: (msgs) => {
+      set({ chatMessages: msgs });
+      try {
+        const roomId = useRoomStore.getState().roomId;
+        if (typeof window !== "undefined" && roomId) {
+          sessionStorage.setItem(`chat:${roomId}`, JSON.stringify(msgs));
+        }
+      } catch {}
+    },
+    addChatMessage: (msg) =>
+      set((state) => {
+        const next = [...state.chatMessages, msg];
+        try {
+          const roomId = useRoomStore.getState().roomId;
+          if (typeof window !== "undefined" && roomId) {
+            sessionStorage.setItem(`chat:${roomId}`, JSON.stringify(next));
+          }
+        } catch {}
+        return { chatMessages: next };
+      }),
+    sendChatMessage: (text: string) => {
+      const state = get();
+      const { socket } = getSocket(state);
+      if (!text.trim()) return;
+      sendWSRequest({
+        ws: socket,
+        request: { type: ClientActionEnum.enum.CHAT_MESSAGE, text },
+      });
+    },
   };
 });

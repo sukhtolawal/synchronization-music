@@ -17,7 +17,9 @@
     "hono": "^4.7.2",
     "nanoid": "^5.1.5",
     "p-limit": "^6.2.0",
+    "play-dl": "^1.9.7",
     "sanitize-filename": "^1.6.3",
+    "ytdl-core": "^4.11.5",
     "zod": "^3.24.2"
   },
   "devDependencies": {

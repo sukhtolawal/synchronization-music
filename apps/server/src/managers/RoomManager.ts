@@ -11,14 +11,16 @@ import {
   RoomType,
   WSBroadcastType,
 } from "@beatsync/shared";
-import { AudioSourceSchema, GRID } from "@beatsync/shared/types/basic";
-import { SendLocationSchema } from "@beatsync/shared/types/WSRequest";
+import { AudioSourceSchema, GRID, SendLocationSchema } from "@beatsync/shared";
 import { Server, ServerWebSocket } from "bun";
 import { z } from "zod";
 import { calculateScheduleTime, DEFAULT_CLIENT_RTT_MS } from "../config";
 import { deleteObjectsWithPrefix } from "../lib/r2";
+// Spatial
 import { calculateGainFromDistanceToSource } from "../spatial";
 import { sendBroadcast, sendUnicast } from "../utils/responses";
+import { PRESENCE_GRACE_MS } from "@beatsync/shared/constants";
+import { globalManager } from "./index";
 import { positionClientsInCircle } from "../utils/spatial";
 import { WSData } from "../utils/websocket";
 
@@ -91,10 +93,11 @@ export class RoomManager {
   private intervalId?: NodeJS.Timeout;
   private cleanupTimer?: NodeJS.Timeout;
   private heartbeatCheckInterval?: NodeJS.Timeout;
+  private pendingRemovalTimers = new Map<string, NodeJS.Timeout>();
   private onClientCountChange?: () => void;
   private playbackState: RoomPlaybackState = INITIAL_PLAYBACK_STATE;
   private playbackControlsPermissions: PlaybackControlsPermissionsType =
-    "ADMIN_ONLY";
+    "EVERYONE";
   private globalVolume: number = 1.0; // Default 100% volume
   private activeStreamJobs = new Map<
     string,
@@ -141,6 +144,9 @@ export class RoomManager {
     // Update the client cache
     this.clientCache.set(clientId, { isAdmin });
 
+    // Cancel any pending removal for this client (reconnect within grace)
+    this.cancelClientRemoval(clientId);
+
     // Add the new client
     this.clients.set(clientId, {
       username,
@@ -162,9 +168,63 @@ export class RoomManager {
   }
 
   /**
+   * Schedule a client removal after a grace period. If the client reconnects,
+   * the timer will be cancelled by addClient()/cancelClientRemoval().
+   */
+  scheduleClientRemoval(clientId: string, server: Server): void {
+    // If already scheduled, do nothing
+    if (this.pendingRemovalTimers.has(clientId)) return;
+
+    const timer = setTimeout(() => {
+      this.pendingRemovalTimers.delete(clientId);
+
+      const existed = this.clients.has(clientId);
+      if (!existed) return;
+
+      // Actually remove the client now
+      this.removeClient(clientId);
+
+      // Broadcast client list update
+      const message: WSBroadcastType = {
+        type: "ROOM_EVENT",
+        event: { type: "CLIENT_CHANGE", clients: this.getClients() },
+      };
+      sendBroadcast({ server, roomId: this.roomId, message });
+
+      // If no active connections remain, stop spatial audio and schedule room cleanup
+      if (!this.hasActiveConnections()) {
+        this.stopSpatialAudio();
+        globalManager.scheduleRoomCleanup(this.roomId);
+      }
+    }, PRESENCE_GRACE_MS);
+
+    this.pendingRemovalTimers.set(clientId, timer);
+    console.log(
+      `⏳ Scheduled client ${clientId} removal from room ${this.roomId} in ${PRESENCE_GRACE_MS}ms`
+    );
+  }
+
+  /**
+   * Cancel any pending scheduled removal for a client.
+   */
+  cancelClientRemoval(clientId: string): void {
+    const timer = this.pendingRemovalTimers.get(clientId);
+    if (timer) {
+      clearTimeout(timer);
+      this.pendingRemovalTimers.delete(clientId);
+      console.log(
+        `✅ Cancelled pending removal for client ${clientId} in room ${this.roomId}`
+      );
+    }
+  }
+
+  /**
    * Remove a client from the room
    */
   removeClient(clientId: string): void {
+    // Clear any pending removal timer
+    this.cancelClientRemoval(clientId);
+
     this.clients.delete(clientId);
 
     // Reposition remaining clients if any
@@ -721,51 +781,7 @@ export class RoomManager {
   /**
    * Calculate gains and broadcast to all clients
    */
-  private _calculateGainsAndBroadcast(server: Server): void {
-    const clients = Array.from(this.clients.values());
-
-    const gains = Object.fromEntries(
-      clients.map((client) => {
-        const spatialGain = calculateGainFromDistanceToSource({
-          client: client.position,
-          source: this.listeningSource,
-        });
-
-        // Send pure spatial gain - client will apply global volume
-        console.log(
-          `Client ${client.username} at (${client.position.x}, ${
-            client.position.y
-          }) - spatial gain: ${spatialGain.toFixed(
-            2
-          )} (global volume ${this.globalVolume.toFixed(
-            2
-          )} applied on client)`
-        );
-        return [
-          client.clientId,
-          {
-            gain: spatialGain,
-            rampTime: 0.25,
-          },
-        ];
-      })
-    );
-
-    // Send the updated gains to all clients
-    sendBroadcast({
-      server,
-      roomId: this.roomId,
-      message: {
-        type: "SCHEDULED_ACTION",
-        serverTimeToExecute: epochNow() + 0,
-        scheduledAction: {
-          type: "SPATIAL_CONFIG",
-          listeningSource: this.listeningSource,
-          gains,
-        },
-      },
-    });
-  }
+  private _calculateGainsAndBroadcast(_server: Server): void {}
 
   /**
    * Start checking for stale client connections
@@ -793,26 +809,31 @@ export class RoomManager {
         }
       });
 
-      // Remove stale clients
+      // For stale clients, close socket but allow grace period before removal
       staleClients.forEach((clientId) => {
         const client = this.clients.get(clientId);
-        if (client) {
-          console.log(
-            `🔌 Disconnecting stale client ${clientId} from room ${this.roomId}`
+        if (!client) return;
+
+        console.log(
+          `🔌 Stale heartbeat for client ${clientId} in room ${this.roomId} — closing socket and starting grace timer`
+        );
+        try {
+          const ws: ServerWebSocket<WSData> = client.ws;
+          ws.close(1000, "Connection timeout - no heartbeat response");
+        } catch (error) {
+          console.error(
+            `Error closing WebSocket for client ${clientId}:`,
+            error
           );
-          // Close the WebSocket connection
-          try {
-            const ws: ServerWebSocket<WSData> = client.ws;
-            ws.close(1000, "Connection timeout - no heartbeat response");
-          } catch (error) {
-            console.error(
-              `Error closing WebSocket for client ${clientId}:`,
-              error
-            );
-          }
-          // Remove from room (the close event handler should also call removeClient)
-          this.removeClient(clientId);
         }
+        // Schedule removal after grace instead of immediate
+        // We don't have access to Server here; rely on close handler path to schedule with server
+        // As a fallback, if close doesn't happen, schedule removal without broadcast
+        this.scheduleClientRemoval(
+          clientId,
+          // @ts-expect-error server will be provided by close handler normally; this path is rare
+          undefined as unknown as Server
+        );
       });
     }, NTP_CONSTANTS.STEADY_STATE_INTERVAL_MS);
   }

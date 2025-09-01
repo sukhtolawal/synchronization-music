@@ -13,3 +13,7 @@ export const NTP_CONSTANTS = {
   // Maximum number of NTP measurements to collect initially
   MAX_MEASUREMENTS: 40,
 } as const;
+
+// Presence grace period: allow brief disconnects (e.g., screen off, network handoffs)
+// without treating the user as having left the room.
+export const PRESENCE_GRACE_MS = 2 * 60 * 1000; // 2 minutes

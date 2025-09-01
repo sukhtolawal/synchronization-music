@@ -40,10 +40,18 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "i.ytimg.com",
       },
+      {
+        protocol: "https",
+        hostname: "c.saavncdn.com",
+      },
     ],
   },
   // This is required to support PostHog trailing slash API requests
   skipTrailingSlashRedirect: true,
+  // Transpile internal TS packages in the monorepo
+  transpilePackages: ["@beatsync/shared"],
+  // Make Next.js accessible on all interfaces (including Tailscale)
+  serverExternalPackages: [],
 };
 
 export default nextConfig;

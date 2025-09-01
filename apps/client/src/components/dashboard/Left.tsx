@@ -18,8 +18,8 @@ export const Left = ({ className }: LeftProps) => {
   // const shareRoom = () => {
   //   try {
   //     navigator.share({
-  //       title: "Join my BeatSync room",
-  //       text: `Join my BeatSync room with code: ${roomId}`,
+  //       title: "Join my sukh ❤️ simer room",
+  //       text: `Join my sukh ❤️ simer room with code: ${roomId}`,
   //       url: window.location.href,
   //     });
   //   } catch {
@@ -32,30 +32,55 @@ export const Left = ({ className }: LeftProps) => {
   return (
     <motion.div
       className={cn(
-        "w-full lg:w-80 lg:flex-shrink-0 border-l border-neutral-800/50 bg-neutral-900/50 backdrop-blur-md flex flex-col pb-4 lg:pb-0 text-sm space-y-1 overflow-y-auto flex-shrink-0 scrollbar-thin scrollbar-thumb-rounded-md scrollbar-thumb-muted-foreground/10 scrollbar-track-transparent hover:scrollbar-thumb-muted-foreground/20",
+        // Spotify-like left sidebar
+        "w-full lg:w-80 lg:flex-shrink-0 border-l border-[#282828] bg-[#000000] flex flex-col pb-4 lg:pb-0 text-sm space-y-1 overflow-y-auto flex-shrink-0",
+        "scrollbar-thin scrollbar-thumb-rounded-md scrollbar-thumb-white/10 scrollbar-track-transparent hover:scrollbar-thumb-white/20",
+        "shadow-[inset_0_1px_0_rgba(255,255,255,0.03),0_8px_32px_rgba(0,0,0,0.35)]",
         className
       )}
     >
-      {/* Header section */}
-      {/* <div className="px-3 py-2 flex items-center gap-2">
-        <div className="bg-neutral-800 rounded-md p-1.5">
-          <Music className="h-4 w-4 text-white" />
-        </div>
-        <h1 className="font-semibold text-white">Beatsync</h1>
-      </div>
+      {/* Header section intentionally simplified */}
 
-
-      <Separator className="bg-neutral-800/50" /> */}
-
-      {/* Navigation menu */}
+      {/* Header */}
       <motion.div className="px-3.5 space-y-2.5 py-2 mt-1">
-        <div className="flex items-center gap-2 font-medium">
+        <div className="flex items-center gap-2 font-medium text-white">
           <Hash size={18} />
           <span>Room {roomId}</span>
         </div>
       </motion.div>
 
-      <Separator className="bg-neutral-800/50" />
+      {/* Spotify-like primary navigation */}
+      <motion.div
+        className="px-3.5"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: "easeOut" }}
+      >
+        <div
+          className={cn(
+            "relative rounded-2xl p-4 md:p-5",
+            "bg-gradient-to-br from-rose-500/10 via-fuchsia-500/10 to-indigo-500/10",
+            "border border-white/10",
+            "shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_8px_32px_rgba(0,0,0,0.35)]"
+          )}
+        >
+          <div className="absolute inset-0 pointer-events-none [mask-image:radial-gradient(60%_60%_at_50%_0%,white,transparent)]" />
+          <p className="relative z-10 text-base md:text-lg leading-relaxed font-serif italic text-white/90">
+            <span className="bg-gradient-to-r from-rose-300 via-fuchsia-300 to-indigo-300 bg-clip-text text-transparent font-semibold">
+              “Every time we listen together, I fall a little harder — not just for the song, but for the girl who makes it unforgettable.”
+            </span>
+            <span className="ml-1">🎧💓</span>
+          </p>
+          <div className="relative z-10 mt-3 flex items-center justify-end gap-2">
+            <span className="text-xs text-white/50">from</span>
+            <span className="text-sm tracking-wide font-semibold bg-gradient-to-r from-rose-400 to-fuchsia-400 bg-clip-text text-transparent">
+              Sukh
+            </span>
+          </div>
+        </div>
+      </motion.div>
+
+      <Separator className="bg-[#282828]" />
 
       <PlaybackPermissions />
 
@@ -73,18 +98,9 @@ export const Left = ({ className }: LeftProps) => {
 
       {/* <Separator className="bg-neutral-800/50" /> */}
 
-      {/* Tips Section */}
-      <motion.div className="mt-auto pb-4 pt-2 text-neutral-400">
-        <div className="flex flex-col gap-2 p-4 border-t border-neutral-800/50">
-          <h5 className="text-xs font-medium text-neutral-300">Tips</h5>
-          <ul className="list-disc list-outside pl-4 space-y-1.5">
-            <li className="text-xs leading-relaxed">
-              {"Play on speaker directly. Don't use Bluetooth."}
-            </li>
-          </ul>
-        </div>
-
-        <div className="pl-1">
+      {/* Tools */}
+      <motion.div className="mt-auto pb-4 pt-2 text-neutral-300">
+        <div className="pl-3 pr-3">
           <AudioUploaderMinimal />
         </div>
       </motion.div>

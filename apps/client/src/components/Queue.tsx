@@ -11,8 +11,9 @@ import {
   Play,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "./ui/tooltip";
 import { usePostHog } from "posthog-js/react";
-import LoadDefaultTracksButton from "./LoadDefaultTracksButton";
+// Default tracks via R2 removed in local-only mode
 
 export const Queue = ({ className, ...rest }: React.ComponentProps<"div">) => {
   const posthog = usePostHog();
@@ -55,7 +56,7 @@ export const Queue = ({ className, ...rest }: React.ComponentProps<"div">) => {
       // Track selection event
       posthog.capture("select_track", {
         track_id: source.url,
-        track_name: source.url,
+        track_name: source.title ?? extractFileNameFromUrl(source.url),
         previous_track_id: selectedAudioId,
       });
 
@@ -65,7 +66,8 @@ export const Queue = ({ className, ...rest }: React.ComponentProps<"div">) => {
   };
 
   return (
-    <div className={cn("", className)} {...rest}>
+    <TooltipProvider>
+      <div className={cn("", className)} {...rest}>
       {/* <h2 className="text-xl font-bold mb-2 select-none">Beatsync</h2> */}
       <div className="space-y-1">
         {audioSources.length > 0 ? (
@@ -110,17 +112,17 @@ export const Queue = ({ className, ...rest }: React.ComponentProps<"div">) => {
                     },
                   }}
                   className={cn(
-                    "flex items-center pl-2 pr-4 py-3 rounded-md group transition-colors select-none",
+                    "flex items-center pl-3 pr-4 py-3 rounded-md group transition-colors select-none border-l-2",
                     isSelected
-                      ? "text-white hover:bg-neutral-700/20"
-                      : "text-neutral-300 hover:bg-neutral-700/20",
-                    !canMutate && "text-white/50",
+                      ? "text-white bg-[#282828] border-l-[#1DB954]"
+                      : "text-white/80 hover:bg-[#282828] border-l-transparent",
+                    !canMutate && "opacity-60 cursor-not-allowed",
                     (isLoading || isError) && "opacity-60 cursor-not-allowed"
                   )}
                   onClick={() => handleItemClick(sourceState)}
                 >
                   {/* Track number / Play icon */}
-                  <div className="w-6 h-6 flex-shrink-0 flex items-center justify-center relative cursor-default select-none">
+                  <div className="w-10 h-10 flex-shrink-0 flex items-center justify-center relative cursor-default select-none rounded-md overflow-hidden bg-[#2a2a2a]">
                     <AnimatePresence mode="wait">
                       {isLoading ? (
                         <motion.div
@@ -188,8 +190,8 @@ export const Queue = ({ className, ...rest }: React.ComponentProps<"div">) => {
                                 className={cn(
                                   "text-sm group-hover:opacity-0 select-none",
                                   isSelected
-                                    ? "text-primary-400"
-                                    : "text-neutral-400"
+                                    ? "text-white"
+                                    : "text-white/60"
                                 )}
                               >
                                 {index + 1}
@@ -211,7 +213,7 @@ export const Queue = ({ className, ...rest }: React.ComponentProps<"div">) => {
                         isLoading && "opacity-60"
                       )}
                     >
-                      {extractFileNameFromUrl(sourceState.source.url)}
+                      {sourceState.source.title || extractFileNameFromUrl(sourceState.source.url)} {isPlayingThis && (<span className="ml-2 inline-flex items-center px-1.5 py-0.5 rounded-sm text-[10px] font-medium bg-[#1DB954] text-black align-middle">Now playing</span>)}
                       {isError && sourceState.error && (
                         <span className="text-xs text-red-400 ml-2">
                           ({sourceState.error})
@@ -222,32 +224,39 @@ export const Queue = ({ className, ...rest }: React.ComponentProps<"div">) => {
 
                   {/* Duration & Delete Button */}
                   <div className="ml-4 flex items-center gap-2">
-                    <div className="text-xs text-neutral-500 select-none">
+                    <div className="text-xs text-[#B3B3B3] select-none">
                       {!isLoading &&
                         formatTime(
                           getAudioDuration({ url: sourceState.source.url })
                         )}
                     </div>
 
-                    {/* Direct delete button */}
+                    {/* Direct delete button with tooltip */}
                     {canMutate && (
-                      <button
-                        className="p-1 rounded-full text-neutral-500 hover:text-red-400 transition-colors hover:scale-110 duration-150 focus:outline-none focus:text-red-400 focus:scale-110"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          const socket = useGlobalStore.getState().socket;
-                          if (!socket) return;
-                          sendWSRequest({
-                            ws: socket,
-                            request: {
-                              type: ClientActionEnum.enum.DELETE_AUDIO_SOURCES,
-                              urls: [sourceState.source.url],
-                            },
-                          });
-                        }}
-                      >
-                        <MinusIcon className="size-4" />
-                      </button>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <button
+                            className="p-1 rounded-full text-neutral-500 hover:text-red-400 transition-transform hover:scale-110 duration-150 focus:outline-none focus:text-red-400 focus:scale-110"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              const socket = useGlobalStore.getState().socket;
+                              if (!socket) return;
+                              sendWSRequest({
+                                ws: socket,
+                                request: {
+                                  type: ClientActionEnum.enum.DELETE_AUDIO_SOURCES,
+                                  urls: [sourceState.source.url],
+                                },
+                              });
+                            }}
+                            aria-label="Remove from queue"
+                            title="Remove from queue"
+                          >
+                            <MinusIcon className="size-4" />
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent side="top" className="text-xs">Remove from queue</TooltipContent>
+                      </Tooltip>
                     )}
 
                     {/* Dropdown for re-uploading - Commented out for potential future use */}
@@ -303,7 +312,6 @@ export const Queue = ({ className, ...rest }: React.ComponentProps<"div">) => {
             ) : canMutate ? (
               <>
                 <div className="text-sm text-neutral-400">No tracks yet</div>
-                <LoadDefaultTracksButton />
               </>
             ) : (
               "No tracks available"
@@ -312,5 +320,6 @@ export const Queue = ({ className, ...rest }: React.ComponentProps<"div">) => {
         )}
       </div>
     </div>
+    </TooltipProvider>
   );
 };

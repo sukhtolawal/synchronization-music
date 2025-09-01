@@ -1,9 +1,9 @@
 "use client";
-import { Join } from "@/components/Join";
 import { useGlobalStore } from "@/store/global";
 import { useRoomStore } from "@/store/room";
 import { useEffect } from "react";
-import { AnnouncementBanner } from "@/components/AnnouncementBanner";
+// Announcement banner removed per requirements
+import { Join } from "@/components/Join";
 
 export default function Home() {
   const resetGlobalStore = useGlobalStore((state) => state.resetStore);
@@ -16,10 +16,5 @@ export default function Home() {
     resetRoomStore();
   }, [resetGlobalStore, resetRoomStore]);
 
-  return (
-    <>
-      <Join />
-      <AnnouncementBanner />
-    </>
-  );
+  return <Join />;
 }

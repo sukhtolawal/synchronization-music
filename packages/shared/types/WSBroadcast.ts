@@ -42,21 +42,7 @@ const RoomEventSchema = z.object({
 });
 
 // SCHEDULED ACTIONS
-const SpatialConfigSchema = z.object({
-  type: z.literal("SPATIAL_CONFIG"),
-  gains: z.record(
-    z.string(),
-    z.object({ gain: z.number().min(0).max(1), rampTime: z.number() })
-  ),
-  listeningSource: PositionSchema,
-});
-
-export type SpatialConfigType = z.infer<typeof SpatialConfigSchema>;
-
-const StopSpatialAudioSchema = z.object({
-  type: z.literal("STOP_SPATIAL_AUDIO"),
-});
-export type StopSpatialAudioType = z.infer<typeof StopSpatialAudioSchema>;
+// Spatial broadcast removed
 
 const GlobalVolumeConfigSchema = z.object({
   type: z.literal("GLOBAL_VOLUME_CONFIG"),
@@ -64,6 +50,19 @@ const GlobalVolumeConfigSchema = z.object({
   rampTime: z.number(), // smooth transition
 });
 export type GlobalVolumeConfigType = z.infer<typeof GlobalVolumeConfigSchema>;
+
+// Spatial audio scheduled action payloads
+const SpatialGainSchema = z.object({
+  gain: z.number().min(0).max(1),
+  rampTime: z.number(),
+});
+
+export const SpatialConfigSchema = z.object({
+  type: z.literal("SPATIAL_CONFIG"),
+  listeningSource: PositionSchema,
+  gains: z.record(z.string(), SpatialGainSchema),
+});
+export type SpatialConfigType = z.infer<typeof SpatialConfigSchema>;
 
 const StreamJobUpdateSchema = z.object({
   type: z.literal("STREAM_JOB_UPDATE"),
@@ -77,9 +76,9 @@ export const ScheduledActionSchema = z.object({
   scheduledAction: z.discriminatedUnion("type", [
     PlayActionSchema,
     PauseActionSchema,
-    SpatialConfigSchema,
-    StopSpatialAudioSchema,
     GlobalVolumeConfigSchema,
+    SpatialConfigSchema,
+    z.object({ type: z.literal("STOP_SPATIAL_AUDIO") }),
   ]),
 });
 
@@ -88,5 +87,12 @@ export const WSBroadcastSchema = z.discriminatedUnion("type", [
   ScheduledActionSchema,
   RoomEventSchema,
   StreamJobUpdateSchema,
+  z.object({
+    type: z.literal("CHAT_EVENT"),
+    clientId: z.string(),
+    username: z.string(),
+    text: z.string(),
+    timestamp: z.number(),
+  }),
 ]);
 export type WSBroadcastType = z.infer<typeof WSBroadcastSchema>;

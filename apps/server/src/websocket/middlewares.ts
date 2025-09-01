@@ -53,7 +53,7 @@ export const requireCanMutate = (
 
   const canMutate =
     room.getPlaybackControlsPermissions() ===
-      PlaybackControlsPermissionsEnum.enum.EVERYONE || client.isAdmin;
+      "EVERYONE" || client.isAdmin;
 
   if (!canMutate) {
     throw new Error(

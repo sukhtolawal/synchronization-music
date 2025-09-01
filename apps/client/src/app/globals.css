@@ -53,74 +53,88 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  /* Vibrant glass theme (light) */
+  --background: oklch(99% 0.02 230);
+  --foreground: oklch(20% 0.02 230);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+
+  /* Primary shifted to green */
+  --primary: oklch(72% 0.192 149.58);
+  --primary-foreground: oklch(98% 0.02 150);
+
+  --secondary: oklch(95% 0.05 210);
+  --secondary-foreground: oklch(20% 0.02 230);
+  --muted: oklch(96% 0.02 230);
+  --muted-foreground: oklch(55% 0.03 230);
+  --accent: oklch(95% 0.05 150);
+  --accent-foreground: oklch(20% 0.02 230);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: oklch(88% 0.02 230);
+  --input: oklch(90% 0.02 230);
+
+  /* Focus ring aligned with green primary */
+  --ring: oklch(62% 0.17 149.21);
+
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar: oklch(98% 0.02 230);
+  --sidebar-foreground: oklch(20% 0.02 230);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.145 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.145 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.985 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.396 0.141 25.723);
-  --destructive-foreground: oklch(0.637 0.237 25.331);
-  --border: oklch(0.269 0 0);
-  --input: oklch(0.269 0 0);
-  --ring: oklch(0.439 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.269 0 0);
-  --sidebar-ring: oklch(0.439 0 0);
+  /* Vibrant glass theme (dark) */
+  --background: oklch(16% 0.03 260);
+  --foreground: oklch(98% 0.02 230);
+  --card: oklch(20% 0.03 260);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+
+  /* Primary shifted to green */
+  --primary: oklch(70% 0.2 150);
+  --primary-foreground: oklch(98% 0.02 150);
+
+  --secondary: oklch(28% 0.03 250);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(28% 0.02 250);
+  --muted-foreground: oklch(70% 0.03 230);
+  --accent: oklch(30% 0.06 180);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(40% 0.12 25);
+  --destructive-foreground: oklch(85% 0.1 25);
+  --border: oklch(28% 0.02 250);
+  --input: oklch(28% 0.02 250);
+
+  /* Focus ring aligned with green primary */
+  --ring: oklch(50% 0.10 150);
+
+  --chart-1: oklch(62% 0.22 270);
+  --chart-2: oklch(68% 0.16 180);
+  --chart-3: oklch(74% 0.20 330);
+  --chart-4: oklch(56% 0.22 210);
+  --chart-5: oklch(60% 0.20 130);
+  --sidebar: oklch(18% 0.02 250);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
 }
 
 /* Dynamic viewport height class */
@@ -216,4 +230,136 @@
   --color-primary-800: oklch(44.79% 0.1083 151.33);
   --color-primary-900: oklch(39.25% 0.0896 152.54);
   --color-primary-950: oklch(26.64% 0.0628 152.93);
+}
+
+/* Aurora animated gradient background for glass look */
+.aurora {
+  position: absolute;
+  inset: -20%;
+  background: radial-gradient(50% 50% at 20% 20%, color(display-p3 0.24 0.35 0.98 / 0.18) 0%, transparent 60%),
+    radial-gradient(45% 45% at 80% 30%, color(display-p3 0.98 0.24 0.76 / 0.12) 0%, transparent 60%),
+    radial-gradient(40% 40% at 50% 80%, color(display-p3 0.24 0.98 0.85 / 0.12) 0%, transparent 60%);
+  filter: blur(60px);
+  animation: aurora-move 20s ease-in-out infinite alternate;
+}
+
+@keyframes aurora-move {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1.05);
+  }
+  100% {
+    transform: translate3d(-4%, -3%, 0) scale(1.08);
+  }
+}
+
+/* Reusable glass utilities for consistent surfaces */
+@layer utilities {
+  /* General glass surface */
+  .glass {
+    @apply backdrop-blur-md bg-white/60 dark:bg-white/10 border border-white/30 dark:border-white/10 shadow-[0_8px_30px_rgb(0_0_0/0.08)] ring-1 ring-inset ring-white/20 dark:ring-white/10;
+  }
+
+  /* Stronger, more elevated glass */
+  .glass-strong {
+    @apply backdrop-blur-lg bg-white/70 dark:bg-white/15 border border-white/40 dark:border-white/10 shadow-[0_12px_50px_rgb(0_0_0/0.18)];
+  }
+
+  /* Overlays (modals/sheets) */
+  .glass-overlay {
+    @apply bg-black/30 backdrop-blur-sm;
+  }
+}
+
+/* === Spotify Phase 1 Theme Overrides (non-breaking, appended to override earlier tokens) === */
+:root {
+  /* Accent green */
+  --primary: #1DB954;
+  --primary-foreground: #000000;
+}
+
+/* Spotify dark palette */
+.dark {
+  --background: #121212;
+  --foreground: #FFFFFF;
+
+  --card: #181818;
+  --card-foreground: #FFFFFF;
+
+  --popover: #181818;
+  --popover-foreground: #FFFFFF;
+
+  --primary: #1DB954;
+  --primary-foreground: #000000;
+
+  --secondary: #1f1f1f;
+  --secondary-foreground: #FFFFFF;
+
+  --muted: #1f1f1f;
+  --muted-foreground: #B3B3B3;
+
+  --accent: #1f1f1f;
+  --accent-foreground: #FFFFFF;
+
+  --destructive: #E91429;
+  --destructive-foreground: #FFFFFF;
+
+  --border: #282828;
+  --input: #282828;
+
+  --ring: #1DB954;
+
+  /* Sidebar */
+  --sidebar: #000000;
+  --sidebar-foreground: #FFFFFF;
+  --sidebar-primary: #1DB954;
+  --sidebar-primary-foreground: #000000;
+  --sidebar-accent: #1f1f1f;
+  --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-border: #282828;
+  --sidebar-ring: #1DB954;
+}
+
+/* Minor base tweaks for Spotify feel */
+@layer base {
+  body {
+    letter-spacing: 0.1px;
+  }
+}
+
+/* Optional helpers */
+.spotify-surface {
+  background-color: #181818;
+  border-color: #282828;
+}
+.spotify-surface-strong {
+  background-color: #121212;
+  border-color: #282828;
+}
+.spotify-accent {
+  color: #1DB954;
+}
+
+/* === Branding animations (heart shimmer + pill shine) === */
+@keyframes brand-heart-shimmer {
+  0% {
+    transform: rotate(0deg) scale(1);
+    filter: hue-rotate(0deg) saturate(1);
+  }
+  50% {
+    transform: rotate(2deg) scale(1.08);
+    filter: hue-rotate(25deg) saturate(1.1);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+    filter: hue-rotate(0deg) saturate(1);
+  }
+}
+
+@keyframes brand-shine {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
 }

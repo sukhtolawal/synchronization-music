@@ -1,76 +1,26 @@
-import {
-  GetActiveRoomsType,
-  GetDefaultAudioType,
-  GetUploadUrlType,
-  UploadCompleteResponseType,
-  UploadCompleteType,
-  UploadUrlResponseType,
-} from "@beatsync/shared";
-import axios from "axios";
+import { GetActiveRoomsType } from "@beatsync/shared";
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
-if (!BASE_URL) {
-  throw new Error("NEXT_PUBLIC_API_URL is not set");
+// Resolve API base URL robustly for cross-device access (e.g., Tailscale)
+// Prefer NEXT_PUBLIC_API_URL, but if it's missing or points to localhost,
+// fall back to the current browser hostname with port 8080.
+function resolveApiBase(): string {
+  const envBase = process.env.NEXT_PUBLIC_API_URL?.trim();
+  const isLocalhost = (u: string) => /(^|\/)localhost(?::\d+)?/i.test(u) || /127\.0\.0\.1/.test(u);
+
+  if (envBase && !isLocalhost(envBase)) return envBase;
+
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    const protocol = window.location.protocol === "https:" ? "https" : "http";
+    // Server is expected on 8080
+    return `${protocol}://${host}:8080`;
+  }
+
+  // SSR fallback: keep envBase or default localhost (best effort)
+  return envBase || "http://localhost:8080";
 }
 
-const baseAxios = axios.create({
-  baseURL: BASE_URL,
-});
-
-export const uploadAudioFile = async (data: { file: File; roomId: string }) => {
-  try {
-    // Step 1: Get presigned upload URL from server
-    const uploadUrlRequest: GetUploadUrlType = {
-      roomId: data.roomId,
-      fileName: data.file.name,
-      contentType: data.file.type,
-    };
-
-    const presignedURLResponse = await baseAxios.post<UploadUrlResponseType>(
-      "/upload/get-presigned-url",
-      uploadUrlRequest
-    );
-
-    const { uploadUrl, publicUrl } = presignedURLResponse.data;
-
-    // Step 2: Upload directly to R2 using presigned URL
-    const uploadResponse = await fetch(uploadUrl, {
-      method: "PUT",
-      body: data.file,
-      headers: {
-        "Content-Type": data.file.type,
-      },
-    });
-
-    if (!uploadResponse.ok) {
-      throw new Error(`Upload failed: ${uploadResponse.statusText}`);
-    }
-
-    // Step 3: Notify server that upload completed successfully
-    const uploadCompleteRequest: UploadCompleteType = {
-      roomId: data.roomId,
-      originalName: data.file.name,
-      publicUrl,
-    };
-
-    await baseAxios.post<UploadCompleteResponseType>(
-      "/upload/complete",
-      uploadCompleteRequest
-    );
-
-    return {
-      success: true,
-      publicUrl,
-    };
-  } catch (error) {
-    if (axios.isAxiosError(error)) {
-      throw new Error(
-        error.response?.data?.message || "Failed to upload audio file"
-      );
-    }
-    throw error;
-  }
-};
+const BASE_URL = resolveApiBase();
 
 export const fetchAudio = async (url: string) => {
   try {
@@ -87,27 +37,8 @@ export const fetchAudio = async (url: string) => {
   }
 };
 
-export async function fetchDefaultAudioSources() {
-  try {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/default`);
-
-    if (!response.ok) {
-      console.error("Failed to fetch default audio sources:", response.status);
-      return [];
-    }
-
-    const files: GetDefaultAudioType = await response.json();
-    return files;
-  } catch (error) {
-    console.error("Error fetching default audio sources:", error);
-    return [];
-  }
-}
-
 export async function fetchActiveRooms() {
-  const response = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL}/active-rooms`
-  );
+  const response = await fetch(`${BASE_URL}/active-rooms`);
   const data: GetActiveRoomsType = await response.json();
   return data;
 }

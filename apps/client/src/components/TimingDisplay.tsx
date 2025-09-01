@@ -1,5 +1,7 @@
 import { cn } from "@/lib/utils";
 import { formatTimeMicro } from "@/utils/time";
+import { motion } from "motion/react";
+import { Music, Clock, Zap, Star, Sparkles } from "lucide-react";
 
 interface TimingDisplayProps {
   currentTime: number; // in milliseconds
@@ -27,13 +29,13 @@ export const TimingDisplay: React.FC<TimingDisplayProps> = ({
 
     switch (cyclePosition) {
       case 0:
-        return "bg-red-500"; // 0-2 seconds: Red
+        return "bg-gradient-to-br from-red-500 to-red-600"; // 0-2 seconds: Red
       case 1:
-        return "bg-green-500"; // 2-4 seconds: Green
+        return "bg-gradient-to-br from-green-500 to-green-600"; // 2-4 seconds: Green
       case 2:
-        return "bg-blue-500"; // 4-6 seconds: Blue
+        return "bg-gradient-to-br from-blue-500 to-blue-600"; // 4-6 seconds: Blue
       default:
-        return "bg-gray-500";
+        return "bg-gradient-to-br from-gray-500 to-gray-600";
     }
   };
 
@@ -43,13 +45,13 @@ export const TimingDisplay: React.FC<TimingDisplayProps> = ({
 
     switch (cyclePosition) {
       case 0:
-        return "text-red-500"; // 0-2 seconds: Red
+        return "text-red-400"; // 0-2 seconds: Red
       case 1:
-        return "text-green-500"; // 2-4 seconds: Green
+        return "text-green-400"; // 2-4 seconds: Green
       case 2:
-        return "text-blue-500"; // 4-6 seconds: Blue
+        return "text-blue-400"; // 4-6 seconds: Blue
       default:
-        return "text-gray-500";
+        return "text-gray-400";
     }
   };
 
@@ -65,103 +67,201 @@ export const TimingDisplay: React.FC<TimingDisplayProps> = ({
   ][currentCycleSeconds];
 
   return (
-    <div className="w-full max-w-md p-4 border rounded bg-gray-50">
-      <h3 className="font-bold mb-2">Precise Timing Display</h3>
+    <motion.div 
+      className="p-6 bg-gradient-to-br from-neutral-900/50 to-neutral-800/30 rounded-2xl border border-neutral-700/50 backdrop-blur-sm shadow-xl"
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, ease: "easeOut" }}
+    >
+      <motion.h3 
+        className="font-bold mb-4 text-lg text-white flex items-center gap-2"
+        initial={{ opacity: 0, x: -20 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.4, delay: 0.1 }}
+      >
+        <Clock className="h-5 w-5 text-blue-400" />
+        Precise Timing Display
+      </motion.h3>
 
       {/* Color cycle indicator */}
-      <div className="mb-4">
-        <div className="flex justify-between mb-1">
-          <span>Color Cycle (6s):</span>
-          <span className={`font-bold ${getTimeCycleTextColor(currentTime)}`}>
+      <motion.div 
+        className="mb-6"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.2 }}
+      >
+        <div className="flex justify-between mb-2">
+          <span className="text-neutral-300 text-sm">Color Cycle (6s):</span>
+          <span className={`font-bold text-sm ${getTimeCycleTextColor(currentTime)}`}>
             {currentColorName} ({currentCycleSeconds % 2}s)
           </span>
         </div>
 
         {/* Large color block for easy visual comparison between clients */}
-        <div className="mt-2 flex justify-center">
-          <div
+        <div className="mt-3 flex justify-center">
+          <motion.div
             className={cn(
-              "w-24 h-24 rounded-lg border-4 border-gray-300",
+              "w-28 h-28 rounded-xl border-4 border-neutral-600 shadow-lg relative overflow-hidden",
               getTimeCycleColor(currentTime)
             )}
+            animate={{ 
+              scale: [1, 1.05, 1],
+              boxShadow: [
+                "0 10px 25px rgba(0,0,0,0.2)",
+                "0 15px 35px rgba(0,0,0,0.3)",
+                "0 10px 25px rgba(0,0,0,0.2)"
+              ]
+            }}
+            transition={{ duration: 2, repeat: Infinity }}
           >
-            <div className="w-full h-full flex items-center justify-center text-white font-bold text-2xl">
+            {/* Shimmer effect */}
+            <motion.div
+              className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent"
+              animate={{ x: ["-100%", "100%"] }}
+              transition={{ duration: 3, repeat: Infinity }}
+            />
+            
+            <div className="w-full h-full flex items-center justify-center text-white font-bold text-3xl relative z-10">
               {currentCycleSeconds % 2}
             </div>
-          </div>
+          </motion.div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Current playback time with microsecond precision */}
-      <div className="mb-3">
-        <div className="flex justify-between mb-1">
-          <span>Playback Time:</span>
+      <motion.div 
+        className="mb-4"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.3 }}
+      >
+        <div className="flex justify-between mb-2">
+          <span className="text-neutral-300 text-sm flex items-center gap-1">
+            <Music className="h-3 w-3" />
+            Playback Time:
+          </span>
           <span
-            className={
-              isPlaying ? "text-green-600 font-mono" : "text-gray-600 font-mono"
-            }
+            className={cn(
+              "font-mono text-sm font-semibold",
+              isPlaying ? "text-green-400" : "text-neutral-400"
+            )}
           >
             {formatTimeMicro(currentTime)}
           </span>
         </div>
-        <div className="w-full bg-gray-200 rounded-full h-2">
-          <div
-            className="bg-green-600 h-2 rounded-full"
+        <div className="w-full bg-neutral-800 rounded-full h-3 overflow-hidden">
+          <motion.div
+            className="bg-gradient-to-r from-green-500 to-emerald-500 h-3 rounded-full relative"
             style={{ width: `${(currentTime % 2000) / 20}%` }} // 2-second loop for visualization
-          ></div>
+            animate={{ 
+              boxShadow: isPlaying ? "0 0 10px rgba(34, 197, 94, 0.5)" : "none"
+            }}
+            transition={{ duration: 0.3 }}
+          >
+            {/* Shimmer effect for playing state */}
+            {isPlaying && (
+              <motion.div
+                className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent"
+                animate={{ x: ["-100%", "100%"] }}
+                transition={{ duration: 2, repeat: Infinity }}
+              />
+            )}
+          </motion.div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Nudge amount visualization */}
-      <div className="mb-3">
-        <div className="flex justify-between mb-1">
-          <span>Timing Adjustment:</span>
-          <span className="font-mono">
-            {totalNudge > 0 ? "+" : ""}
-            {totalNudge} ms
+      <motion.div 
+        className="mb-4"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.4 }}
+      >
+        <div className="flex justify-between mb-2">
+          <span className="text-neutral-300 text-sm flex items-center gap-1">
+            <Zap className="h-3 w-3" />
+            Total Nudge:
+          </span>
+          <span className="font-mono text-sm font-semibold text-purple-400">
+            {totalNudge.toFixed(2)}ms
           </span>
         </div>
-        <div className="w-full bg-gray-200 rounded-full h-2 flex items-center">
-          <div className="w-1/2 h-full bg-gray-300 rounded-l-full"></div>
-          <div
-            className={`h-4 w-1 ${
-              Math.abs(totalNudge) < 0.1
-                ? "bg-green-600"
-                : totalNudge > 0
-                ? "bg-red-500"
-                : "bg-blue-500"
-            }`}
-            style={{ marginLeft: `${50 + totalNudge * 10}%` }} // Scale for visibility
-          ></div>
-          <div className="w-1/2 h-full bg-gray-300 rounded-r-full"></div>
+        <div className="w-full bg-neutral-800 rounded-full h-2 overflow-hidden">
+          <motion.div
+            className="bg-gradient-to-r from-purple-500 to-pink-500 h-2 rounded-full"
+            style={{ width: `${Math.min(Math.abs(totalNudge) / 10, 100)}%` }}
+            initial={{ width: 0 }}
+            animate={{ width: `${Math.min(Math.abs(totalNudge) / 10, 100)}%` }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+          />
         </div>
-      </div>
+      </motion.div>
 
       {/* Clock offset visualization */}
-      <div>
-        <div className="flex justify-between mb-1">
-          <span>Clock Offset:</span>
-          <span className="font-mono">
-            {clockOffset !== null
-              ? `${clockOffset > 0 ? "+" : ""}${clockOffset.toFixed(3)} ms`
-              : "Unknown"}
-          </span>
-        </div>
-        {clockOffset !== null && (
-          <div className="w-full bg-gray-200 rounded-full h-2 flex items-center">
-            <div className="w-1/2 h-full bg-gray-300 rounded-l-full"></div>
-            <div
-              className={`h-4 w-1 ${getOffsetColor(clockOffset)}`}
-              style={{
-                marginLeft: `${
-                  50 + Math.min(Math.max(clockOffset * 5, -49), 49)
-                }%`,
-              }} // Scale and clamp
-            ></div>
-            <div className="w-1/2 h-full bg-gray-300 rounded-r-full"></div>
+      {clockOffset !== null && (
+        <motion.div 
+          className="mb-4"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.5 }}
+        >
+          <div className="flex justify-between mb-2">
+            <span className="text-neutral-300 text-sm flex items-center gap-1">
+              <Clock className="h-3 w-3" />
+              Clock Offset:
+            </span>
+            <span className={cn(
+              "font-mono text-sm font-semibold",
+              Math.abs(clockOffset) < 1 ? "text-green-400" : 
+              Math.abs(clockOffset) < 10 ? "text-yellow-400" : "text-red-400"
+            )}>
+              {clockOffset.toFixed(2)}ms
+            </span>
           </div>
+          <div className="w-full bg-neutral-800 rounded-full h-2 overflow-hidden">
+            <motion.div
+              className={cn(
+                "h-2 rounded-full",
+                getOffsetColor(clockOffset)
+              )}
+              style={{ 
+                width: `${Math.min(Math.abs(clockOffset) / 2, 100)}%`,
+                marginLeft: clockOffset > 0 ? "auto" : "0",
+                marginRight: clockOffset < 0 ? "auto" : "0"
+              }}
+              initial={{ width: 0 }}
+              animate={{ 
+                width: `${Math.min(Math.abs(clockOffset) / 2, 100)}%`,
+                marginLeft: clockOffset > 0 ? "auto" : "0",
+                marginRight: clockOffset < 0 ? "auto" : "0"
+              }}
+              transition={{ duration: 0.5, ease: "easeOut" }}
+            />
+          </div>
+        </motion.div>
+      )}
+
+      {/* Sync status indicator */}
+      <motion.div 
+        className="flex items-center justify-center gap-2 p-3 bg-neutral-800/50 rounded-xl border border-neutral-700/50"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.6 }}
+      >
+        <Sparkles className="h-4 w-4 text-purple-400" />
+        <span className="text-sm text-neutral-300">
+          {isPlaying ? "🎵 Playing in sync" : "⏸️ Paused"}
+        </span>
+        {Math.abs(clockOffset || 0) < 1 && (
+          <motion.div
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ duration: 0.3, delay: 0.8 }}
+          >
+            <Star className="h-4 w-4 text-green-400" fill="currentColor" />
+          </motion.div>
         )}
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };

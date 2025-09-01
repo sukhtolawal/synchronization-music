@@ -15,8 +15,7 @@ import { usePostHog } from "posthog-js/react";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { FaDiscord, FaGithub } from "react-icons/fa";
-import { SOCIAL_LINKS } from "@/constants";
+// Social links removed per requirements
 import { useQuery } from "@tanstack/react-query";
 import { fetchActiveRooms } from "@/lib/api";
 
@@ -112,14 +111,14 @@ export const Join = () => {
 
   return (
     <motion.div
-      className="fixed inset-0 flex flex-col items-center justify-center bg-neutral-950 backdrop-blur-sm"
+      className="fixed inset-0 flex flex-col items-center justify-center bg-background/60 backdrop-blur-2xl"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.5 }}
     >
       <div className="w-full px-1">
         <motion.div
-          className="flex flex-col items-center justify-center p-6 bg-neutral-900 rounded-lg border border-neutral-800 shadow-xl max-w-[28rem] mx-auto"
+          className="flex flex-col items-center justify-center p-6 bg-white/10 rounded-2xl border border-white/15 shadow-[0_8px_50px_rgba(0,0,0,0.35)] max-w-[28rem] mx-auto"
           initial={{ opacity: 0, y: 10, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
@@ -135,7 +134,7 @@ export const Join = () => {
                 <motion.div className="size-2 bg-green-500 rounded-full" />
                 <motion.div className="absolute size-2.5 bg-green-500/30 rounded-full animate-ping" />
               </motion.div>
-              <span className="text-xs text-neutral-500 ml-0.5">
+              <span className="text-xs text-white/70 ml-0.5">
                 {numActiveUsers} {numActiveUsers === 1 ? "person" : "people"}{" "}
                 listening now
               </span>
@@ -147,11 +146,11 @@ export const Join = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: 0.13 }}
           >
-            Join a Beatsync Room
+            Join a sukh ❤️ simer room
           </motion.h2>
 
           <motion.p
-            className="text-neutral-400 mb-5 text-center text-xs"
+            className="text-white/70 mb-5 text-center text-xs"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.4, delay: 0.15 }}
@@ -186,11 +185,10 @@ export const Join = () => {
                   >
                     <InputOTPGroup className="gap-2">
                       {Array.from({ length: 6 }).map((_, index) => (
-                        <InputOTPSlot
+                      <InputOTPSlot
                           key={index}
                           index={index}
-                          className="w-9 h-10 text-base bg-neutral-800/80 border-neutral-700 transition-all duration-200 
-                          focus-within:border-primary/70 focus-within:bg-neutral-800 focus-within:ring-1 focus-within:ring-primary/30"
+                        className="w-9 h-10 text-base bg-white/10 border-white/15 text-white/90 transition-all duration-200 focus-within:border-primary/60 focus-within:bg-white/15 focus-within:ring-1 focus-within:ring-primary/30 rounded-md"
                         />
                       ))}
                     </InputOTPGroup>
@@ -214,7 +212,7 @@ export const Join = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: 0.25 }}
             >
-              <div className="text-sm text-neutral-400">
+              <div className="text-sm text-white/80">
                 You&apos;ll join as{" "}
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.span
@@ -244,7 +242,7 @@ export const Join = () => {
                 type="button"
                 onClick={handleRegenerateName}
                 variant="ghost"
-                className="text-xs text-neutral-500 hover:text-neutral-300 ml-2 h-6 px-2"
+                className="text-xs text-white/60 hover:text-white ml-2 h-6 px-2"
                 disabled={isJoining || isCreating}
               >
                 Regenerate
@@ -261,7 +259,7 @@ export const Join = () => {
               >
                 <Button
                   type="submit"
-                  className="w-full px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-full font-medium text-sm cursor-pointer transition-all duration-300 flex items-center justify-center"
+                  className="w-full px-4 py-2 bg-primary hover:bg-primary/85 text-primary-foreground rounded-full font-medium text-sm cursor-pointer transition-all duration-300 flex items-center justify-center shadow-[0_10px_25px_rgba(76,0,255,0.35)]"
                   disabled={isJoining || isCreating}
                   onClick={() => {
                     posthog.capture("join_button_clicked");
@@ -294,7 +292,7 @@ export const Join = () => {
                 <Button
                   type="button"
                   onClick={handleCreateRoom}
-                  className="w-full px-4 py-2 bg-neutral-800 hover:bg-neutral-700 text-white rounded-full font-medium text-sm cursor-pointer transition-all duration-300 flex items-center justify-center"
+                  className="w-full px-4 py-2 bg-white/10 hover:bg-white/15 text-white rounded-full font-medium text-sm cursor-pointer transition-all duration-300 flex items-center justify-center border border-white/15"
                   disabled={isJoining || isCreating}
                 >
                   {isCreating ? (
@@ -317,7 +315,7 @@ export const Join = () => {
           </form>
 
           <motion.p
-            className="text-neutral-500 mt-5 text-center text-xs leading-relaxed"
+            className="text-white/70 mt-5 text-center text-xs leading-relaxed"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.4, delay: 0.4 }}
@@ -327,39 +325,14 @@ export const Join = () => {
 
           {/* Divider */}
           <motion.div
-            className="w-full h-px bg-neutral-800 my-4"
+            className="w-full h-px bg-white/10 my-4"
             initial={{ opacity: 0, scaleX: 0 }}
             animate={{ opacity: 1, scaleX: 1 }}
             transition={{ duration: 0.4, delay: 0.5 }}
           />
 
           {/* Social links */}
-          <motion.div
-            className="flex items-center gap-4"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.4, delay: 0.6 }}
-          >
-            <a
-              href={SOCIAL_LINKS.discord}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 text-neutral-400 hover:text-white transition-colors text-xs"
-            >
-              <FaDiscord className="size-[17px]" />
-              <span>Join Community</span>
-            </a>
-            <div className="w-px h-4 bg-neutral-700" />
-            <a
-              href={SOCIAL_LINKS.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 text-neutral-400 hover:text-white transition-colors text-xs"
-            >
-              <FaGithub className="size-4" />
-              <span>GitHub</span>
-            </a>
-          </motion.div>
+          <motion.div className="h-2" />
         </motion.div>
       </div>
     </motion.div>
